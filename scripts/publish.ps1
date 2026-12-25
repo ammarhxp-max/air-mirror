@@ -46,7 +46,11 @@ $recvOut = Join-Path $out 'receiver'
 New-Item -ItemType Directory -Force -Path $recvOut | Out-Null
 foreach ($f in $need) { Copy-Item (Join-Path $recv $f) $recvOut -Force }
 
-foreach ($p in 'AirMirror.exe', 'AirMirror.Helper.exe', 'ui\index.html', 'ui\app.js', 'ui\app.css', 'ui\hero.js', 'receiver\airmirror-receiver.exe') {
+# The licence travels with every copy of the app.
+Copy-Item (Join-Path $root 'LICENSE') $out -Force
+Copy-Item (Join-Path $root 'docs\THIRD-PARTY.md') $out -Force
+
+foreach ($p in 'AirMirror.exe', 'AirMirror.Helper.exe', 'ui\index.html', 'ui\app.js', 'ui\app.css', 'ui\hero.js', 'receiver\airmirror-receiver.exe', 'LICENSE', 'THIRD-PARTY.md') {
     if (-not (Test-Path (Join-Path $out $p))) { throw "Publish is incomplete: $p is missing." }
 }
 $mb = [math]::Round(((Get-ChildItem $out -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB, 1)
