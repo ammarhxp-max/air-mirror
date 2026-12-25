@@ -2,7 +2,7 @@
 
 Mirror an iPhone to a Windows 11 PC over your own Wi-Fi, using AirPlay. No cable, no account, nothing leaves your network.
 
-"Air Mirror" is a **working title**. The name may belong to someone else as a trademark, so it is not cleared for public release.
+"Air Mirror" is a **working title**. The name has not been cleared and may belong to someone else as a trademark.
 
 ## What it does, and what it can't
 
@@ -86,4 +86,6 @@ docs/                     troubleshooting, third-party notices, blueprint, desig
 
 ## Licence
 
-Not chosen yet. See [LICENSE](LICENSE) and [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md). GPL-3.0 is proposed because the receiver includes GPL-3.0 code.
+Copyright (C) 2026 ammarhxp-max.
+
+Air Mirror is free software under the [GNU General Public License, version 3](LICENSE), with no warranty. The receiver is built from UxPlay, which is why this licence applies. [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md) lists the outside components.
