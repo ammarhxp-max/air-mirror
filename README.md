@@ -15,17 +15,20 @@ Mirror an iPhone to a Windows 11 PC over your own Wi-Fi, using AirPlay. No cable
 
 ## Status: read this before you rely on it
 
+First run with a real phone: 25 December 2026, iPhone 11 on iOS 27, Windows 11 Pro.
+
 | Part | State |
 |---|---|
+| Setup: switch the network to Private, add the firewall rule | **Worked**, each behind Windows' own approval prompt. |
+| Pairing by PIN and mirroring | **Worked** in three sessions: H.264 500x1080, picture about half a second after the PIN was accepted. The longest session was 78 seconds. |
+| Ending a session | **Worked** both ways: closing the picture window disconnects, and the app returns to waiting when the phone ends it. |
+| Sleep and wake | **Known issue**: the receiver restarts, but the app then reported a Public network although Windows showed it as Private later. |
 | Interface, setup steps, error screens | Built. Self-test passes (see below). |
-| Windows checks (network type, firewall rule, ports, files, video decoder) | Built. Read-only checks were run on a real PC. |
-| Elevated helper (switch one network to Private, add or remove one firewall rule) | Built and unit-tested for what it accepts. **Never yet run with a real administrator prompt.** |
-| AirPlay receiver program (from UxPlay's library) | Built. Starts, loads its DLLs and exits cleanly. **The new receiver has not yet been run with the phone.** |
-| Video decoder (Windows' built-in H.264) | Built. Matches an ffmpeg reference on a **synthetic** clip. Not yet tried on a real iPhone stream in this app. |
-| Full path with a real iPhone | **Not tested with this app.** An earlier prototype paired with the phone and received its video stream, but how the picture looked was never confirmed. |
+| Undo buttons (remove the rule, set Public again) | Built and unit-tested. Not yet run. |
 | Latency | **Not measured.** |
-| Wrong-PIN refusal, sleep/wake recovery, Wi-Fi drop recovery | Logic is unit-tested against stand-ins. Not tried with a real phone. |
-| Installer, code signing, GitHub Actions | Written but **never built or run**. |
+| Long sessions, Wi-Fi drop recovery, wrong-PIN refusal | Not tried with a real phone. Logic is unit-tested against stand-ins. |
+| Installer and code signing | Installer script written, **never built**. No signing. |
+| GitHub Actions | Runs on each push. See the Actions tab for the result. |
 
 ## Try it
 
