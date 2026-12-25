@@ -28,6 +28,12 @@ public sealed class SessionController : IDisposable
     private bool _stopRequested;
     private bool _firstFrameShown;
     private CancellationTokenSource? _frameTimeout;
+    private CancellationTokenSource? _settle;   // set while waiting for Windows to recognise the network
+    private long? _wokeAt;                      // Environment.TickCount64 at the last wake from sleep
+
+    // Right after the PC wakes or joins a network, Windows lists it as Public until it has recognised it
+    // (about 12 seconds on the PC this was found on). Wait this long before believing "Public".
+    private const int SettleSeconds = 30;
     private volatile string _json = "{}";
 
     public event Action<UiState, string>? StateChanged;
@@ -50,7 +56,11 @@ public sealed class SessionController : IDisposable
     public UiState State => _s;
 
     public void Send(UiCommand command) => Post(() => HandleCommand(command));
-    public void NotifySystemResumed() => Post(() => RestartIfRunning("the PC woke from sleep"));
+    public void NotifySystemResumed() => Post(() =>
+    {
+        _wokeAt = Environment.TickCount64;
+        return RestartIfRunning("the PC woke from sleep");
+    });
     public void NotifyNetworkChanged() => Post(() => OnNetworkChanged());
 
     /// <summary>Completes when every item queued so far has finished.</summary>
@@ -138,7 +148,10 @@ public sealed class SessionController : IDisposable
             case "addRule": await AddRule(); break;
             case "recheck": RefreshChecks(); break;
             case "finish": Finish(); break;
-            case "start": await Start(); break;
+            case "start":
+                if (_wokeAt is long woke && Environment.TickCount64 - woke < SettleSeconds * 1000) await StartWhenNetworkSettles();
+                else await Start();
+                break;
             case "stop": await StopAll(); break;
             case "undo": await Undo(c.Arg); break;
             case "fixPublic": if (await SwitchPrivate() && _s.Network.Category == "private") await Start(); break;
@@ -150,6 +163,7 @@ public sealed class SessionController : IDisposable
 
     private void GoTo(string screen)
     {
+        CancelSettle();
         RefreshNetwork();
         SetScreen(screen);
         _s.Note = null;
@@ -260,6 +274,7 @@ public sealed class SessionController : IDisposable
 
     private async Task Start()
     {
+        CancelSettle();
         if (_receiver is not null) return;
         SetScreen("preparing"); _s.Note = null; _s.Pin = null; _s.Fps = 0;
         Publish();
@@ -482,6 +497,7 @@ public sealed class SessionController : IDisposable
 
     private async Task StopAll()
     {
+        CancelSettle();
         IReceiver? r = _receiver;
         if (r is not null) await Task.Run(() => StopReceiverNow(r));
         _s.Pin = null; _s.Note = null; _s.Fps = 0;
@@ -494,7 +510,48 @@ public sealed class SessionController : IDisposable
         if (r is null) return;
         _d.Log($"restarting the receiver because {why}");
         await Task.Run(() => StopReceiverNow(r));
-        await Start();
+        await StartWhenNetworkSettles();
+    }
+
+    /// <summary>
+    /// Starts at once if Windows already knows the network. Otherwise shows "Getting ready" and looks again every
+    /// second, for up to <see cref="SettleSeconds"/>, then lets Start report whatever is true by then. The waiting
+    /// happens off the queue, so Stop keeps working.
+    /// </summary>
+    private async Task StartWhenNetworkSettles()
+    {
+        CancelSettle();
+        bool anyCategory = _s.NetworkSkipped;                 // "Try anyway" was chosen: any connection will do
+        bool Settled() => SafeProbe(() => _d.Probe.PrimaryNetwork(), null) is { } n
+            && (anyCategory || n.Category is NetworkCategory.Private or NetworkCategory.Domain);
+
+        if (Settled()) { await Start(); return; }
+
+        var cts = new CancellationTokenSource();
+        _settle = cts;
+        SetScreen("preparing");
+        _s.Pin = null; _s.Fps = 0;
+        _s.Note = "Waiting for Windows to recognise your network\u2026";
+        _d.Log("waiting for Windows to recognise the network");
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                for (int i = 0; i < SettleSeconds; i++)
+                {
+                    await _d.Clock.Delay(TimeSpan.FromSeconds(1), cts.Token);
+                    if (Settled()) break;
+                }
+            }
+            catch (OperationCanceledException) { return; }
+            Post(async () => { if (ReferenceEquals(_settle, cts)) await Start(); });
+        });
+    }
+
+    private void CancelSettle()
+    {
+        _settle?.Cancel();
+        _settle = null;
     }
 
     private async Task OnNetworkChanged()
@@ -585,6 +642,7 @@ public sealed class SessionController : IDisposable
     {
         _queue.Writer.TryComplete();
         _lifetime.Cancel();
+        CancelSettle();
         CancelFirstFrameTimeout();
         IReceiver? r = _receiver;
         _receiver = null;

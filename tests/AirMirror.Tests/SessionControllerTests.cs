@@ -151,6 +151,12 @@ internal sealed class Rig : IDisposable
         await Idle();
     }
 
+    /// <summary>Lets the pretend clock run until the "Getting ready" screen is left.</summary>
+    public async Task LetTimePass()
+    {
+        for (int i = 0; i < 200 && Screen == "preparing"; i++) { Clock.ElapseAll(); await Task.Delay(10); await Idle(); }
+    }
+
     public void Dispose()
     {
         C.Dispose();
@@ -519,6 +525,51 @@ public class SessionControllerTests
         Assert.Equal("starting", r.Screen);
     }
 
+    // Windows lists a network as Public for a few seconds after waking, until it has recognised it.
+    [Fact]
+    public async Task Waking_while_Windows_has_not_yet_recognised_the_network_waits_instead_of_warning()
+    {
+        using var r = new Rig(onboarded: true);
+        await r.RunToWaiting();
+        r.Probe.SetCategory(NetworkCategory.Public);
+        r.C.NotifySystemResumed();
+        await r.Idle();
+        Assert.Equal("preparing", r.Screen);
+        r.Probe.SetCategory(NetworkCategory.Private);
+        await r.LetTimePass();
+        Assert.Equal("starting", r.Screen);
+        Assert.Equal(2, r.Receivers.Count);
+    }
+
+    [Fact]
+    public async Task Pressing_Start_just_after_waking_also_waits_for_the_network()
+    {
+        using var r = new Rig(onboarded: true);
+        await r.ReadyToStart();
+        r.Probe.SetCategory(NetworkCategory.Public);
+        r.C.NotifySystemResumed();
+        await r.Do("start");
+        Assert.Equal("preparing", r.Screen);
+        r.Probe.SetCategory(NetworkCategory.Private);
+        await r.LetTimePass();
+        Assert.Equal("starting", r.Screen);
+        Assert.Single(r.Receivers);
+    }
+
+    [Fact]
+    public async Task Stop_while_waiting_for_the_network_cancels_the_restart()
+    {
+        using var r = new Rig(onboarded: true);
+        await r.RunToWaiting();
+        r.Probe.SetCategory(NetworkCategory.Public);
+        r.C.NotifySystemResumed();
+        await r.Do("stop");
+        r.Probe.SetCategory(NetworkCategory.Private);
+        for (int i = 0; i < 5; i++) { r.Clock.ElapseAll(); await Task.Delay(10); await r.Idle(); }
+        Assert.Equal("landing", r.Screen);
+        Assert.Single(r.Receivers);
+    }
+
     [Fact]
     public async Task Resume_while_stopped_does_nothing()
     {
@@ -538,6 +589,8 @@ public class SessionControllerTests
         r.Probe.SetCategory(NetworkCategory.Public);
         r.C.NotifyNetworkChanged();
         await r.Idle();
+        Assert.Equal("preparing", r.Screen);
+        await r.LetTimePass();
         Assert.Equal("err-public", r.Screen);
         Assert.True(r.Receivers[0].Stopped);
         Assert.Single(r.Receivers);
