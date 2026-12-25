@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Air Mirror — design preview</title>
+<style>
+/* Theme taken from the portfolio: ink #0b0b0c, text #f2f2f0, white as the only accent, glass panels, Times New Roman. */
+:root{
+  --ink:#0b0b0c; --text:#f2f2f0; --muted:rgba(242,242,240,.62); --faint:rgba(255,255,255,.5);
+  --glass-border:rgba(255,255,255,.14); --line:rgba(255,255,255,.1);
+  --ok:#34c759; --warn:#ffb340; --bad:#ff6b61;
+  --expo:cubic-bezier(.16,1,.3,1); --quart:cubic-bezier(.25,1,.5,1);
+}
+*{box-sizing:border-box;font-family:"Times New Roman",Times,"Liberation Serif",serif}
+html{background:var(--ink);font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ink);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;padding:18px 18px 36px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button,select{font:inherit;color:inherit}
+::selection{background:#fff;color:#000}
+:where(a,button,select,summary,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:8px}
+h1:focus{outline:none}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
+
+/* ---------- preview bar ---------- */
+.pv{max-width:1100px;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:6px}
+.nav button,.nav select{background:rgba(255,255,255,.06);border:1px solid var(--glass-border);border-radius:999px;height:34px;cursor:pointer;color:var(--text)}
+.nav button{width:34px;font-size:1.1rem;line-height:1}
+.nav button:disabled{opacity:.3;cursor:default}
+.nav select{padding:0 14px;font-size:.85rem;max-width:260px;appearance:none;text-align:center}
+option{background:#151517;color:#f2f2f0}
+.hint{max-width:1100px;margin:12px auto 0;color:var(--faint);font-size:.85rem;min-height:1.2em}
+
+/* ---------- stage ---------- */
+.stage{position:relative;max-width:1100px;height:700px;margin:0 auto;border:1px solid var(--glass-border);border-radius:28px;overflow:hidden;background:radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.05),transparent 70%),#0b0b0c}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:40px 48px 92px;overflow:auto;
+  opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .6s var(--expo),transform .6s var(--expo),visibility 0s .6s}
+.screen.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.col{width:min(560px,100%);display:flex;flex-direction:column;align-items:center}
+.screen h1{font-weight:400;font-size:2.7rem;line-height:1.08;letter-spacing:-.02em;margin-top:14px}
+.lead{color:var(--muted);font-size:1.1rem;margin-top:14px;max-width:34em}
+.foot{position:absolute;left:36px;right:36px;bottom:26px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.foot .fine{margin-right:8px}
+.fine{font-size:.85rem;color:var(--faint)}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:46px;padding:0 26px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.07);color:var(--text);cursor:pointer;font-size:1rem;
+  transition:transform .12s var(--quart),background-color .22s var(--quart),opacity .22s}
+.btn:active{transform:scale(.97)}
+@media (hover:hover){.btn:hover{background:rgba(255,255,255,.13)}.btn.primary:hover{background:#e6e6e4}}
+.btn.primary{background:#fff;color:#000;border-color:transparent;font-weight:700}
+.btn.big{height:56px;padding:0 40px;font-size:1.15rem}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--muted)}
+@media (hover:hover){.btn.quiet:hover{background:rgba(255,255,255,.06);color:var(--text)}}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.pulse{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pulse 1.4s ease-in-out infinite;flex:none}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
+
+/* ---------- glass (from the portfolio) ---------- */
+.glass{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.025) 42%,rgba(255,255,255,.06) 100%),rgba(20,20,22,.5);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--glass-border);border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.5),0 30px 70px -30px rgba(0,0,0,.85)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 32%)}
+.card{width:100%;margin-top:30px;padding:22px 24px;text-align:left}
+.card .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.card .name{font-size:1.1rem}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);font-size:.82rem;color:var(--muted)}
+.chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)} .chip.bad{color:var(--bad)}
+details{margin-top:16px}
+summary{cursor:pointer;color:var(--muted);font-size:.9rem}
+details p{color:var(--faint);font-size:.9rem;margin-top:8px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;margin:0;font-size:1rem;text-align:left}
+.kv dt{color:var(--faint)} .kv dd{margin:0}
+.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px;text-align:left}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:baseline}
+.steps li:before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--glass-border);display:grid;place-items:center;font-size:.85rem;color:var(--muted)}
+.steps small{display:block;color:var(--faint);font-size:.9rem}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:4px;text-align:left}
+.checks li{display:flex;gap:14px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line)}
+.checks li:last-child{border:0}
+.checks .s{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:1px solid currentColor;color:var(--ok)}
+.checks .s.bad{color:var(--bad)}
+.checks .s svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.checks small{display:block;color:var(--faint);font-size:.88rem}
+
+/* progress dots on running screens */
+.prog{display:flex;gap:9px;margin-top:34px}
+.prog i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+.prog i.done{background:rgba(255,255,255,.85)}
+.prog i.now{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+.pin{display:flex;gap:12px;margin:28px 0 10px}
+.pin span{width:62px;height:76px;border-radius:18px;display:grid;place-items:center;font-size:2.4rem;font-variant-numeric:lining-nums tabular-nums;border:1px solid var(--glass-border);background:rgba(255,255,255,.05)}
+
+/* ---------- landing ---------- */
+.landing{align-items:stretch;text-align:left;padding:40px 56px}
+.land{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.1fr);gap:24px;align-items:center;height:100%}
+.land h1{font-size:4.1rem;line-height:1.02;letter-spacing:-.03em;margin-top:18px}
+.land .row{justify-content:flex-start;margin-top:34px}
+.herocol{display:flex;flex-direction:column;align-items:center;min-width:0}
+.cap{font-size:.8rem;color:var(--faint);margin-top:10px;text-align:center}
+
+/* ---------- ready ---------- */
+.ready h1{font-size:4rem}
+
+/* ---------- mirroring ---------- */
+.mir{display:grid;grid-template-columns:auto minmax(0,360px);gap:64px;align-items:center;text-align:left}
+.mir h1{font-size:2.6rem}
+
+/* ---------- sheets ---------- */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px;z-index:9;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.scrim.open{display:flex;animation:fade .3s var(--expo)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{width:min(520px,100%);padding:28px;text-align:left;animation:rise .45s var(--expo)}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{font-weight:400;font-size:1.7rem;letter-spacing:-.01em}
+.sheet p{color:var(--muted);margin-top:8px}
+.sheet ul{margin:14px 0 0;padding-left:20px;color:var(--muted);display:grid;gap:4px;font-size:.95rem}
+.sheet .row{justify-content:flex-end;margin-top:24px}
+.chg{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.chg:first-of-type{border-top:0}
+.chg small{display:block;color:var(--faint);font-size:.85rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* =====================  iPHONE  ===================== */
+.phw{width:calc(270px*var(--k,1));height:calc(564px*var(--k,1));flex:none}
+.ph{position:relative;width:270px;height:564px;border-radius:52px;padding:3px;transform:scale(var(--k,1));transform-origin:top left;
+  background:linear-gradient(145deg,#9a9da5,#3b3d42 28%,#1a1b1e 52%,#4d5057 78%,#a3a6ad);
+  box-shadow:0 0 0 1px rgba(255,255,255,.1),0 40px 90px -24px rgba(0,0,0,.95)}
+.ph .bz{width:100%;height:100%;border-radius:49px;background:#000;padding:6px}
+.bt{position:absolute;width:3px;border-radius:2px;background:linear-gradient(180deg,#8b8e96,#44464c)}
+.bt.b1{left:-3px;top:96px;height:26px}.bt.b2{left:-3px;top:140px;height:46px}.bt.b3{left:-3px;top:196px;height:46px}.bt.b4{right:-3px;top:170px;height:78px}
+.sc,.mwi{position:relative;width:252px;height:546px;overflow:hidden;background:#000;isolation:isolate}
+.sc{border-radius:43px}
+.di{position:absolute;top:8px;left:50%;width:84px;height:25px;margin-left:-42px;border-radius:13px;background:#000;z-index:40}
+.di:after{content:"";position:absolute;right:9px;top:8px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a57,#06080d 70%)}
+.wp{position:absolute;inset:0;background:radial-gradient(120% 60% at 15% 5%,#3b2f66 0%,transparent 60%),radial-gradient(110% 55% at 95% 95%,#17475a 0%,transparent 60%),#05060a}
+.sb{position:absolute;left:24px;right:22px;top:13px;display:flex;justify-content:space-between;align-items:center;z-index:30;font-size:14px;font-weight:700;color:#fff}
+.sbr{display:flex;gap:5px;align-items:center}
+.sbr svg{display:block;fill:#fff}
+.track{position:absolute;top:0;left:0;width:504px;height:100%;display:flex;animation:pg 14s infinite}
+.pg{width:252px;flex:none;display:grid;grid-template-columns:repeat(4,59px);grid-auto-rows:74px;padding:56px 8px 0;align-content:start}
+.ap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ic{width:50px;height:50px;border-radius:13px;display:grid;place-items:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),0 2px 6px rgba(0,0,0,.35)}
+.ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lb{font-size:10.5px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap}
+.g0{background:linear-gradient(160deg,#ffae33,#ff6a00)}.g1{background:linear-gradient(160deg,#4cd964,#1f9d55)}.g2{background:linear-gradient(160deg,#3d9bff,#0057d9)}
+.g3{background:linear-gradient(160deg,#c46bf5,#8a2fd0)}.g4{background:linear-gradient(160deg,#ff5a50,#c4201a)}.g5{background:linear-gradient(160deg,#6fd6ff,#2f8fd0)}
+.g6{background:linear-gradient(160deg,#ffd93a,#e0a800)}.g7{background:linear-gradient(160deg,#9a9aa0,#48484a)}.g8{background:linear-gradient(160deg,#ff4f78,#c81e47)}.g9{background:linear-gradient(160deg,#3a3a3d,#0a0a0b)}
+.tap{animation:press 14s infinite}
+.dots{position:absolute;left:0;right:0;bottom:98px;display:flex;justify-content:center;gap:7px;z-index:5}
+.dots i{width:6px;height:6px;border-radius:50%;background:#fff}
+.da{animation:da 14s infinite}.db{animation:db 14s infinite}
+.dock{position:absolute;left:10px;right:10px;bottom:22px;height:68px;border-radius:26px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);display:flex;justify-content:space-around;align-items:center;padding:0 6px;z-index:5}
+.hi{position:absolute;bottom:7px;left:50%;width:88px;height:4px;margin-left:-44px;border-radius:2px;background:#fff;opacity:.92;z-index:35}
+.ov{position:absolute;z-index:20;overflow:hidden;background:#1c1c1e;opacity:0;left:130.5px;top:130px;width:50px;height:50px;border-radius:13px;animation:ov 14s infinite}
+.ovin{position:absolute;left:0;top:0;width:252px;height:546px;padding:66px 14px 0;text-align:left;opacity:0;animation:ovin 14s infinite}
+.ovh{font-size:30px;font-weight:700;color:#fff;margin:0 4px 14px}
+.nt{background:#2c2c2e;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:#fff;font-size:14px;line-height:1.25}
+.nt span{display:block;color:rgba(255,255,255,.55);font-size:12px}
+.touch{position:absolute;left:0;top:0;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 0 0 7px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.4);z-index:50;opacity:0;animation:touch 14s infinite;pointer-events:none}
+.static-note{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:rgba(255,255,255,.6);font-size:15px;background:repeating-linear-gradient(135deg,#0e0e10 0 14px,#141416 14px 28px)}
+.static-note b{display:block;color:#fff;font-weight:400;font-size:20px;margin-bottom:6px}
+
+@keyframes pg{0%,8.5%{transform:translateX(0);animation-timing-function:cubic-bezier(.4,.1,.2,1)}15%,80.5%{transform:translateX(-252px);animation-timing-function:cubic-bezier(.4,.1,.2,1)}86%,100%{transform:translateX(0)}}
+@keyframes da{0%,13%{opacity:1}16%,79%{opacity:.3}83%,100%{opacity:1}}
+@keyframes db{0%,13%{opacity:.3}16%,79%{opacity:1}83%,100%{opacity:.3}}
+@keyframes press{0%,26%{transform:scale(1)}28%{transform:scale(.86)}30%,100%{transform:scale(1)}}
+@keyframes ov{0%,29%{opacity:0;left:130.5px;top:130px;width:50px;height:50px;border-radius:13px;animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+  29.5%{opacity:1;left:130.5px;top:130px;width:50px;height:50px;border-radius:13px;animation-timing-function:cubic-bezier(.2,.9,.2,1)}
+  35%,62%{opacity:1;left:0;top:0;width:252px;height:546px;border-radius:43px;animation-timing-function:cubic-bezier(.5,0,.2,1)}
+  68%{opacity:1;left:130.5px;top:130px;width:50px;height:50px;border-radius:13px}
+  68.5%,100%{opacity:0;left:130.5px;top:130px;width:50px;height:50px;border-radius:13px}}
+@keyframes ovin{0%,33%{opacity:0}36%,60%{opacity:1}63%,100%{opacity:0}}
+@keyframes touch{
+  0%,7.9%{opacity:0;transform:translate(205px,300px) scale(1.3)}
+  8.5%{opacity:.9;transform:translate(205px,300px) scale(1);animation-timing-function:cubic-bezier(.4,.1,.2,1)}
+  15%{opacity:.9;transform:translate(55px,300px) scale(1)}
+  16%,25.9%{opacity:0;transform:translate(55px,300px) scale(1)}
+  26%{opacity:0;transform:translate(155.5px,155px) scale(1.6)}
+  27.4%{opacity:.9;transform:translate(155.5px,155px) scale(1)}
+  29%{opacity:.9;transform:translate(155.5px,155px) scale(1)}
+  30%,55.9%{opacity:0;transform:translate(155.5px,155px) scale(1)}
+  56%{opacity:0;transform:translate(126px,530px) scale(1)}
+  56.8%{opacity:.9;transform:translate(126px,530px) scale(1);animation-timing-function:cubic-bezier(.4,.1,.2,1)}
+  62%{opacity:.9;transform:translate(126px,420px) scale(1)}
+  63%,79.9%{opacity:0;transform:translate(126px,410px) scale(1)}
+  80%{opacity:0;transform:translate(55px,300px) scale(1)}
+  80.5%{opacity:.9;transform:translate(55px,300px) scale(1);animation-timing-function:cubic-bezier(.4,.1,.2,1)}
+  86%{opacity:.9;transform:translate(205px,300px) scale(1)}
+  87%,100%{opacity:0;transform:translate(205px,300px) scale(1)}}
+
+/* =====================  LAPTOP  ===================== */
+.hero{position:relative;width:560px;height:440px}
+.fitwrap{width:calc(560px*var(--fs,1));height:calc(440px*var(--fs,1))}
+.hero{transform:scale(var(--fs,1));transform-origin:top left}
+.hero .phw{position:absolute;left:0;top:100px;z-index:3}
+.lap{position:absolute;left:62px;top:34px;width:498px;z-index:1}
+.lid{width:100%;aspect-ratio:16/10.4;border-radius:20px 20px 4px 4px;padding:2.5px;background:linear-gradient(165deg,#e6e8ec,#a6aab2 35%,#6f737b 70%,#a0a4ac);box-shadow:0 0 0 1px rgba(0,0,0,.7),0 40px 80px -24px rgba(0,0,0,.95)}
+.bz2{position:relative;width:100%;height:100%;border-radius:18px 18px 2px 2px;background:#000;padding:13px 13px 11px}
+.notch{position:absolute;top:0;left:50%;width:86px;height:15px;margin-left:-43px;border-radius:0 0 10px 10px;background:#000;z-index:6}
+.notch:after{content:"";position:absolute;left:50%;top:4.5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#2b3a57,#05070b 70%)}
+.dsp{position:relative;width:100%;height:100%;border-radius:8px 8px 2px 2px;overflow:hidden;
+  background:radial-gradient(90% 80% at 88% 0%,#3d2c6c 0%,transparent 55%),radial-gradient(80% 70% at 0% 100%,#123c52 0%,transparent 55%),#06070b}
+.dsp:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%)}
+.mb{position:absolute;left:0;right:0;top:0;height:17px;display:flex;gap:12px;align-items:center;padding:0 12px;font-size:9px;color:rgba(255,255,255,.85);background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);z-index:4}
+.mb .grow{flex:1}
+.mwrap{position:absolute;left:0;right:0;top:17px;bottom:34px;display:grid;place-items:center}
+.win{border-radius:12px;overflow:hidden;background:rgba(28,28,32,.6);border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 40px -10px rgba(0,0,0,.8)}
+.wt{height:15px;display:flex;gap:4px;align-items:center;padding:0 7px}
+.wt i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.3)}
+.mw{width:90.7px;height:196.5px;overflow:hidden;position:relative}
+.mwi{transform:scale(.36);transform-origin:top left}
+.dk{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);display:flex;gap:5px;padding:4px 6px;border-radius:11px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.12);z-index:4}
+.dk i{width:17px;height:17px;border-radius:5px}
+.hinge{position:relative;width:calc(100% + 40px);margin:-1px -20px 0;height:15px;border-radius:2px 2px 24px 24px/2px 2px 16px 16px;
+  background:linear-gradient(180deg,#7d8189 0,#d9dbe0 16%,#c3c6cc 55%,#80848c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 26px 44px -14px rgba(0,0,0,.95)}
+.hinge:before{content:"";position:absolute;left:50%;top:0;width:118px;height:6px;margin-left:-59px;border-radius:0 0 9px 9px;background:linear-gradient(180deg,#5a5d64,#9a9da4)}
+.hinge:after{content:"";position:absolute;left:14px;right:14px;bottom:1px;height:2px;border-radius:2px;background:rgba(0,0,0,.18)}
+
+@media (max-width:940px){
+  .stage{height:auto;min-height:760px}
+  .land{grid-template-columns:1fr;gap:12px;justify-items:center;text-align:center;height:auto}
+  .land .row{justify-content:center}
+  .landing{padding:30px 20px}
+  .mir{grid-template-columns:1fr;gap:24px;justify-items:center;text-align:center}
+  .land h1{font-size:3rem}
+  .screen{padding:30px 22px 92px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="pv">
+  <span class="eyebrow">Design preview · not the working app</span>
+  <nav class="nav" aria-label="Preview screens">
+    <button type="button" id="prev" aria-label="Previous screen">‹</button>
+    <select id="sel" aria-label="Screen"></select>
+    <button type="button" id="next" aria-label="Next screen">›</button>
+  </nav>
+</header>
+
+<main class="stage" id="stage">
+
+  <section class="screen landing" data-screen="landing" aria-label="Welcome">
+    <div class="land">
+      <div>
+        <div class="eyebrow">Air Mirror</div>
+        <h1 tabindex="-1">Your iPhone,<br>on your PC.</h1>
+        <p class="lead">Mirror over your own Wi-Fi. Nothing leaves your network.</p>
+        <div class="row"><button class="btn primary big" data-go="net">Get Started</button></div>
+      </div>
+      <div class="herocol"><div class="fitwrap"><div class="hero" id="hero" aria-hidden="true"></div></div><div class="cap">Illustration only. Not a live connection.</div></div>
+    </div>
+  </section>
+
+  <section class="screen" data-screen="net" aria-label="Setup step 1">
+    <div class="col">
+      <div class="eyebrow">Step 1 of 4</div>
+      <h1 tabindex="-1">Set this network to Private.</h1>
+      <p class="lead">Windows blocks incoming connections on Public networks, and your iPhone has to reach this PC.</p>
+      <div class="glass card">
+        <div class="top"><div><div class="name">Wi-Fi · Home Wi-Fi (sample)</div></div><span class="chip warn" id="netchip"><i></i><b style="font-weight:400" id="nettxt">Public</b></span></div>
+        <div class="row" id="netopts" style="justify-content:flex-start;margin-top:20px"><button class="btn primary" id="btn-private" type="button">Switch to Private…</button><button class="btn quiet" type="button">I’ll do it myself</button></div>
+        <p class="fine" id="netdone" hidden style="margin-top:16px">Done. You can undo this any time under Network changes.</p>
+        <details><summary>What does Private mean?</summary><p>Your PC becomes discoverable on this network. Only do this on a network you trust, such as your home. Air Mirror changes only this one connection.</p></details>
+      </div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-go="landing">Back</button><div class="row"><span class="fine" id="hint-net">Unlocks once Windows says Private.</span><button class="btn primary" id="go-fw" data-go="fw" disabled>Continue</button></div></div>
+  </section>
+
+  <section class="screen" data-screen="fw" aria-label="Setup step 2">
+    <div class="col">
+      <div class="eyebrow">Step 2 of 4</div>
+      <h1 tabindex="-1">Allow Air Mirror through the firewall.</h1>
+      <p class="lead">One narrow rule. The firewall stays on.</p>
+      <div class="glass card">
+        <dl class="kv"><dt>For</dt><dd>Air Mirror only</dd><dt>Networks</dt><dd>Private only</dd><dt>From</dt><dd>Your local network only</dd><dt>Undo</dt><dd>Any time</dd></dl>
+        <div class="row" id="fwact" style="justify-content:flex-start;margin-top:20px"><button class="btn primary" id="btn-rule" type="button">Add rule…</button><span class="fine">Needs administrator approval</span></div>
+        <div class="row" id="fwdone" hidden style="justify-content:flex-start;margin-top:20px"><span class="chip ok"><i></i>Rule added</span></div>
+      </div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-go="net">Back</button><div class="row"><span class="fine" id="hint-fw">Unlocks once the rule is in place.</span><button class="btn primary" id="go-phone" data-go="phone" disabled>Continue</button></div></div>
+  </section>
+
+  <section class="screen" data-screen="phone" aria-label="Setup step 3">
+    <div class="col">
+      <div class="eyebrow">Step 3 of 4</div>
+      <h1 tabindex="-1">Get your iPhone ready.</h1>
+      <p class="lead">Nothing to install. AirPlay is built in.</p>
+      <div class="glass card"><ol class="steps">
+        <li><div>Join the same Wi-Fi as this PC<small>5 GHz works best. Guest networks often block this.</small></div></li>
+        <li><div>Open Control Center and tap Screen Mirroring</div></li>
+        <li><div>Choose “Air Mirror” and enter the PIN shown here</div></li>
+      </ol></div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-go="fw">Back</button><button class="btn primary" data-go="verify">Continue</button></div>
+  </section>
+
+  <section class="screen" data-screen="verify" aria-label="Setup step 4">
+    <div class="col">
+      <div class="eyebrow">Step 4 of 4</div>
+      <h1 tabindex="-1">Checking this PC.</h1>
+      <div class="glass card"><ul class="checks" id="checks"></ul></div>
+      <p class="fine" style="margin-top:12px">Preview only: results come from your choices on the earlier screens.</p>
+    </div>
+    <div class="foot"><button class="btn quiet" data-go="phone">Back</button><div class="row"><button class="btn" id="recheck" type="button">Run again</button><button class="btn primary" id="finish" data-go="ready">Finish</button></div></div>
+  </section>
+
+  <section class="screen ready" data-screen="ready" aria-label="Ready">
+    <div class="col">
+      <div class="eyebrow">Air Mirror</div>
+      <h1 tabindex="-1">Ready.</h1>
+      <p class="lead">Start makes this PC visible to your iPhone as “Air Mirror”.</p>
+      <div class="row" style="margin-top:36px"><button class="btn primary big" data-go="preparing">Start</button></div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-open="restore">Network changes</button><button class="btn quiet" data-go="net">Run setup again</button></div>
+  </section>
+
+  <div id="generated"></div>
+
+  <div class="scrim" id="scrim-admin"><div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="adm-t">
+    <h2 id="adm-t"></h2><p id="adm-p"></p><ul id="adm-ul"></ul>
+    <div class="row"><button class="btn quiet" id="adm-cancel" type="button">Cancel</button><button class="btn primary" id="adm-ok" type="button">Continue</button></div>
+  </div></div>
+  <div class="scrim" id="scrim-restore"><div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="rs-t">
+    <h2 id="rs-t">Network changes</h2><p>Everything Air Mirror changed on this PC, each with an undo.</p>
+    <div id="rs-list" style="margin-top:14px"></div>
+    <p class="fine" style="margin-top:6px">Each undo asks for your approval. The firewall is never turned off.</p>
+    <div class="row"><button class="btn primary" id="rs-close" type="button">Close</button></div>
+  </div></div>
+</main>
+<p class="hint" id="hint" aria-live="polite"></p>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+(() => {
+const $ = (s, r=document) => r.querySelector(s), $$ = (s, r=document) => [...r.querySelectorAll(s)];
+
+/* ---------- iPhone + laptop ---------- */
+const GL = {
+ photo:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 4 3.5 3-2.5 4 3.5"/>',
+ camera:'<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.2" r="3.4"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ music:'<path d="M9 17.5V6.5l10-2v11"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/>',
+ map:'<path d="M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0C5.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.3"/>',
+ mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/>',
+ chat:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z"/>',
+ cloud:'<path d="M7 18.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1.2A3.4 3.4 0 0 1 17 18.5z"/>',
+ heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.5M12 18v2.5M3.5 12H6M18 12h2.5M6 6l1.8 1.8M16.2 16.2L18 18M18 6l-1.8 1.8M7.8 16.2L6 18"/>',
+ cal:'<rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/>',
+ book:'<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v14.5H6.5A1.5 1.5 0 0 0 5 20z"/><path d="M5 20V5.5"/>',
+ play:'<path d="M8 5.5v13l11-6.5z"/>',
+ folder:'<path d="M3.5 7a1.5 1.5 0 0 1 1.5-1.5h4l2 2.5h8A1.5 1.5 0 0 1 20.5 9.5V17a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 17z"/>',
+ chart:'<path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/>',
+ bulb:'<path d="M9 17.5h6M10 20.5h4"/><path d="M12 3.5a5.5 5.5 0 0 0-3 10.1V15h6v-1.4A5.5 5.5 0 0 0 12 3.5z"/>',
+ card:'<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M3.5 10.5h17"/>',
+ bolt:'<path d="M13 3.5L6 13.5h5.5L10.5 20.5 18 10.5h-5.5z"/>',
+ home:'<path d="M4 11l8-6.5 8 6.5v8a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+ note:'<path d="M6.5 3.5h8.5l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19V5a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M8.5 11h7M8.5 14.5h7M8.5 8h3"/>',
+ phone:'<path d="M6.5 4h3l1.5 4-2 1.2a10 10 0 0 0 5.8 5.8L16 13l4 1.5v3a2 2 0 0 1-2 2A14.5 14.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5S9.4 5.9 12 3.5z"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GL[k]}</svg>`;
+const P1 = [['Photos','photo'],['Camera','camera'],['Clock','clock'],['Music','music'],['Maps','map'],['Mail','mail'],['Messages','chat'],['Weather','cloud'],['Health','heart'],['Settings','gear'],['Calendar','cal'],['Books','book'],['Podcasts','play'],['Files','folder'],['Stocks','chart'],['Tips','bulb'],['Wallet','card'],['Fitness','bolt'],['Home','home'],['Find','map']];
+const P2 = [['Journal','book'],['Recipes','note'],['Travel','map'],['Radio','music'],['Sleep','clock'],['Focus','bolt'],['Notes','note'],['Measure','chart'],['Translate','chat'],['Compass','map'],['Games','play'],['News','book'],['Sport','bolt'],['Shop','card'],['Learn','bulb'],['Kids','heart'],['Art','photo'],['Docs','folder'],['Voice','music'],['Web','cloud']];
+const DOCK = [['phone',1],['globe',2],['chat',1],['music',8]];
+const page = (list, two) => `<div class="pg">${list.map(([n,g],i)=>`<div class="ap${two&&i===6?' tap':''}"><span class="ic g${i%10}">${svg(g)}</span><span class="lb">${n}</span></div>`).join('')}</div>`;
+const STATUS = '<div class="sb"><span>9:41</span><span class="sbr"><svg width="17" height="11" viewBox="0 0 17 11"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.7" y="5" width="3" height="6" rx="1"/><rect x="9.4" y="2.5" width="3" height="8.5" rx="1"/><rect x="14" y="0" width="3" height="11" rx="1"/></svg><svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 4a8.5 8.5 0 0 1 12 0M3.7 6.3a5.4 5.4 0 0 1 7.6 0"/><circle cx="7.5" cy="9" r="1" fill="#fff" stroke="none"/></svg><svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3.2" fill="none" stroke="#fff" opacity=".5"/><rect x="2" y="2" width="18" height="8" rx="2"/><path d="M23 4v4" stroke="#fff" opacity=".5" stroke-linecap="round" stroke-width="1.5"/></svg></span></div>';
+const homeScreen = touch => `<div class="wp"></div><div class="track">${page(P1,false)}${page(P2,true)}</div><div class="dots"><i class="da"></i><i class="db"></i></div>
+<div class="dock">${DOCK.map(([g,c])=>`<span class="ic g${c}">${svg(g)}</span>`).join('')}</div>
+<div class="ov"><div class="ovin"><div class="ovh">Notes</div><div class="nt">Groceries<span>Milk, eggs, bread</span></div><div class="nt">Trip ideas<span>Coast road, lighthouse</span></div><div class="nt">Meeting notes<span>Send the summary</span></div><div class="nt">Book list<span>Three to read this month</span></div></div></div>
+${STATUS}<div class="hi"></div>${touch?'<div class="touch"></div>':''}`;
+const phoneShell = (inner, k) => `<div class="phw" style="--k:${k}"><div class="ph"><i class="bt b1"></i><i class="bt b2"></i><i class="bt b3"></i><i class="bt b4"></i><div class="bz"><div class="sc">${inner}<div class="di"></div></div></div></div></div>`;
+const laptop = `<div class="lap"><div class="lid"><div class="bz2"><div class="notch"></div><div class="dsp">
+ <div class="mb"><b>Air Mirror</b><span>File</span><span>View</span><span class="grow"></span><span>9:41</span></div>
+ <div class="mwrap"><div class="win"><div class="wt"><i></i><i></i><i></i></div><div class="mw"><div class="mwi">${homeScreen(false)}</div></div></div></div>
+ <div class="dk"><i class="g0"></i><i class="g2"></i><i class="g1"></i><i class="g3"></i><i class="g4"></i><i class="g5"></i><i class="g6"></i></div>
+</div></div></div><div class="hinge"></div></div>`;
+$('#hero').innerHTML = laptop + phoneShell(homeScreen(true), .6);
+
+/* ---------- generated screens ---------- */
+const I = { check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+const N = 7;
+const prog = i => `<div class="prog" role="img" aria-label="Step ${i+1} of ${N}">${Array.from({length:N},(_,k)=>`<i class="${k<i?'done':k===i?'now':''}"></i>`).join('')}</div>`;
+const run = (id,i,o) => `<section class="screen" data-screen="${id}" aria-label="${o.title}"><div class="col"><div class="eyebrow">${o.eyebrow}</div><h1 tabindex="-1">${o.title}</h1><p class="lead">${o.body}</p>${o.extra||''}${prog(i)}</div>
+ <div class="foot"><button class="btn quiet" data-go="ready">Stop</button><button class="btn" disabled><span class="pulse"></span>${o.busy}</button></div></section>`;
+const err = (id,o) => `<section class="screen" data-screen="${id}" aria-label="${o.title}"><div class="col"><div class="eyebrow">Needs attention</div><h1 tabindex="-1">${o.title}</h1><p class="lead">${o.body}</p><div class="row" style="margin-top:34px">${o.actions}</div></div></section>`;
+const R = {
+ preparing:[0,{eyebrow:'Working',title:'Getting ready.',body:'Checking your network settings.',busy:'Preparing…'}],
+ starting:[1,{eyebrow:'Working',title:'Starting the receiver.',body:'Opening the ports your iPhone connects to.',busy:'Starting…'}],
+ visible:[2,{eyebrow:'Working',title:'Visible on your network.',body:'This PC is announcing itself as “Air Mirror”.',busy:'Starting…'}],
+ waiting:[3,{eyebrow:'Waiting for you',title:'Waiting for your iPhone.',body:'Open Control Center, tap Screen Mirroring, and choose “Air Mirror”.',busy:'Waiting…'}],
+ pin:[4,{eyebrow:'Waiting for you',title:'Enter this PIN on your iPhone.',body:'Type the digits below into the box on the iPhone.',busy:'Waiting for PIN…',extra:'<div class="pin" role="img" aria-label="Sample PIN 4 7 1 9"><span>4</span><span>7</span><span>1</span><span>9</span></div><div class="fine">Sample PIN. The real one is random and works once.</div>'}],
+ connecting:[5,{eyebrow:'Working',title:'Connecting to your iPhone.',body:'Setting up the video stream.',busy:'Connecting…'}]
+};
+$('#generated').outerHTML = Object.entries(R).map(([id,[i,o]])=>run(id,i,o)).join('') + `
+<section class="screen" data-screen="mirroring" aria-label="Mirroring"><div class="mir">
+  <div role="img" aria-label="Placeholder for the live iPhone picture">${phoneShell('<div class="static-note"><div><b>Live picture goes here</b>Placeholder. The real app shows your iPhone’s screen.</div></div>',.86)}</div>
+  <div><div class="eyebrow">Mirroring</div><h1 tabindex="-1">Connected.</h1>
+   <dl class="kv" style="margin-top:26px"><dt>Device</dt><dd>iPhone 11 (sample)</dd><dt>Picture</dt><dd>500 × 1080 (sample)</dd><dt>Control</dt><dd>View only</dd></dl>
+   <div class="row" style="justify-content:flex-start;margin-top:32px"><button class="btn primary" data-go="ready">Disconnect</button><button class="btn" type="button">Full screen</button></div>
+   <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn quiet" data-open="restore" style="padding-left:0">Network changes</button></div></div>
+</div></section>
+<section class="screen" data-screen="lost" aria-label="Connection lost"><div class="col"><div class="eyebrow">Reconnecting</div><h1 tabindex="-1">Connection lost.</h1>
+ <p class="lead">Air Mirror is still running and will reconnect when your iPhone returns.</p>${prog(3)}</div>
+ <div class="foot"><button class="btn quiet" data-go="ready">Stop</button><button class="btn" disabled><span class="pulse"></span>Waiting…</button></div></section>` +
+ err('err-public',{title:'This network became Public.',body:'Windows switched it back, so your iPhone can’t reach this PC. It sometimes does this after a restart.',actions:'<button class="btn primary" id="fix-public" type="button">Switch to Private…</button><button class="btn quiet" data-go="ready">Stop</button>'}) +
+ err('err-missing',{title:'A required part is missing.',body:'Air Mirror can’t find its video decoder. A file may have been removed or damaged.',actions:'<button class="btn primary" type="button">Repair Air Mirror</button><button class="btn" type="button">Save diagnostics</button>'}) +
+ err('err-ios',{title:'This iPhone isn’t supported yet.',body:'Its software sends video in a way this version can’t read. Nothing was changed on your iPhone or PC.',actions:'<button class="btn primary" type="button">Check for updates</button><button class="btn quiet" data-go="waiting">Keep waiting</button>'});
+
+/* ---------- navigation ---------- */
+const S = { priv:false, rule:false };
+const order = ['landing','net','fw','phone','verify','ready','preparing','starting','visible','waiting','pin','connecting','mirroring','lost','err-public','err-missing','err-ios'];
+const label = {landing:'Welcome',net:'Setup · Network',fw:'Setup · Firewall',phone:'Setup · iPhone',verify:'Setup · Verify',ready:'Ready',preparing:'Preparing',starting:'Starting receiver',visible:'Visible on network',waiting:'Waiting for iPhone',pin:'Enter PIN',connecting:'Connecting',mirroring:'Mirroring',lost:'Connection lost','err-public':'Problem · Public network','err-missing':'Problem · Missing part','err-ios':'Problem · iPhone not supported'};
+const hints = {
+ landing:'“Air Mirror” is a working title pending a trademark check. The animation is decorative.',
+ net:'Open question: whether Private is truly required is still being tested. This step may become optional or disappear.',
+ fw:'The planned rule. The prototype’s Windows-created rules are broader than this.',
+ preparing:'Real app: shown while network and firewall are re-checked on every Start.',
+ starting:'Real app: shown until the receiver has opened its ports.',
+ visible:'Real app: shown when the PC is registered on the network.',
+ waiting:'Real app: shown until an iPhone connects.',
+ pin:'Real app: shown only when the iPhone asks for a PIN. These digits are a sample.',
+ connecting:'Real app: shown after the PIN is accepted, until the first picture arrives.',
+ mirroring:'Real app: shown only after the first video frame is displayed. The picture is a placeholder.',
+ lost:'Real app: shown when Wi-Fi drops, the iPhone locks or restarts, or the PC sleeps. It returns to waiting by itself.',
+ 'err-public':'Windows can switch a network back to Public. Air Mirror re-checks at every Start.',
+ 'err-missing':'Includes a repair path and a diagnostics file with no personal data.',
+ 'err-ios':'Shown when the iPhone’s software is not supported by this version.'
+};
+const sel = $('#sel'), prev = $('#prev'), next = $('#next'), hint = $('#hint'), live = $('#live');
+order.forEach(id => sel.add(new Option(label[id], id)));
+let cur = 'landing';
+function ensure(id){ const k = order.indexOf(id); if (k > order.indexOf('net')) S.priv = true; if (k > order.indexOf('fw')) S.rule = true; syncSetup(); }
+function go(id){
+  if (!order.includes(id)) return;
+  ensure(id); cur = id;
+  $$('.screen').forEach(s => { const on = s.dataset.screen === id; s.classList.toggle('active', on); s.inert = !on; s.setAttribute('aria-hidden', String(!on)); });
+  sel.value = id; const k = order.indexOf(id); prev.disabled = k === 0; next.disabled = k === order.length-1;
+  hint.textContent = hints[id] || ''; live.textContent = label[id];
+  if (id === 'verify') renderChecks();
+  const h = $('.screen.active h1'); if (h) h.focus({preventScroll:true});
+}
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g && !g.disabled) { go(g.dataset.go); return; }
+  if (e.target.closest('[data-open]')) openRestore();
+  if (e.target.id === 'fix-public') $('#btn-private').click();
+});
+sel.addEventListener('change', () => go(sel.value));
+prev.addEventListener('click', () => go(order[Math.max(0, order.indexOf(cur)-1)]));
+next.addEventListener('click', () => go(order[Math.min(order.length-1, order.indexOf(cur)+1)]));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { $$('.scrim.open').forEach(close); return; }
+  if (/^(SELECT|INPUT|TEXTAREA)$/.test(document.activeElement.tagName) || $('.scrim.open')) return;
+  if (e.key === 'ArrowRight') next.click(); if (e.key === 'ArrowLeft') prev.click();
+});
+
+/* ---------- setup logic (preview only) ---------- */
+function syncSetup(){
+  $('#netchip').className = 'chip ' + (S.priv ? 'ok' : 'warn'); $('#nettxt').textContent = S.priv ? 'Private' : 'Public';
+  $('#netopts').hidden = S.priv; $('#netdone').hidden = !S.priv; $('#go-fw').disabled = !S.priv; $('#hint-net').hidden = S.priv;
+  $('#fwact').hidden = S.rule; $('#fwdone').hidden = !S.rule; $('#go-phone').disabled = !S.rule; $('#hint-fw').hidden = S.rule;
+}
+function renderChecks(){
+  const rows = [
+    ['Network is Private', S.priv, S.priv ? 'Wi-Fi · Home Wi-Fi (sample)' : 'Windows says Public. Go back to step 1.'],
+    ['Firewall rule is in place', S.rule, S.rule ? 'Private networks, local network only' : 'No Air Mirror rule found. Go back to step 2.'],
+    ['Receiver can start', S.priv && S.rule, 'Its ports are free'],
+    ['Air Mirror can be seen', S.priv && S.rule, 'Nearby devices can find it']
+  ];
+  $('#checks').innerHTML = rows.map(([t,ok,s]) => `<li><span class="s ${ok?'':'bad'}">${ok?I.check:I.x}</span><div>${t}<small>${s}</small></div></li>`).join('');
+  $('#finish').disabled = !rows.every(r => r[1]);
+}
+$('#recheck').addEventListener('click', renderChecks);
+
+/* ---------- sheets ---------- */
+let lastFocus = null;
+function open(scrim){ lastFocus = document.activeElement; scrim.classList.add('open'); const b = $('button', scrim); b && b.focus(); }
+function close(scrim){ scrim.classList.remove('open'); lastFocus && lastFocus.focus && lastFocus.focus(); }
+function admin(o){
+  $('#adm-t').textContent = o.title; $('#adm-p').textContent = o.body; $('#adm-ul').innerHTML = o.list.map(x=>`<li>${x}</li>`).join(''); $('#adm-ok').textContent = o.ok;
+  const sc = $('#scrim-admin'); $('#adm-ok').onclick = () => { close(sc); o.done(); }; $('#adm-cancel').onclick = () => close(sc); open(sc);
+}
+$('#btn-private').addEventListener('click', () => admin({title:'Switch this network to Private?', body:'Windows will ask for administrator approval next. Only this one connection changes.',
+  list:['Your PC becomes discoverable on this network.','Windows applies its Private-network firewall settings.','You can switch back under Network changes.'], ok:'Continue', done:()=>{ S.priv=true; syncSetup(); }}));
+$('#btn-rule').addEventListener('click', () => admin({title:'Add the Air Mirror firewall rule?', body:'Windows will ask for administrator approval next. This adds one rule and leaves the firewall on.',
+  list:['Applies to Air Mirror only.','Private networks only, from your local network only.','Removable any time under Network changes.'], ok:'Continue', done:()=>{ S.rule=true; syncSetup(); }}));
+function openRestore(){
+  const items = [];
+  if (S.priv) items.push(['Wi-Fi network type','Changed from Public to Private (sample date)','Restore Public','priv']);
+  if (S.rule) items.push(['Firewall rule','Air Mirror · Private networks, local network only','Remove rule','rule']);
+  $('#rs-list').innerHTML = items.length ? items.map(([t,s,b,k]) => `<div class="chg"><div>${t}<small>${s}</small></div><button class="btn" data-undo="${k}" type="button">${b}</button></div>`).join('')
+    : '<div class="chg"><div>Nothing to undo<small>Air Mirror hasn’t changed anything on this PC.</small></div></div>';
+  open($('#scrim-restore'));
+}
+$('#rs-list').addEventListener('click', e => { const k = e.target.dataset.undo; if (!k) return; S[k] = false; syncSetup(); openRestore(); });
+$('#rs-close').addEventListener('click', () => close($('#scrim-restore')));
+$$('.scrim').forEach(s => s.addEventListener('click', e => { if (e.target === s) close(s); }));
+
+/* ---------- fit the hero illustration to its column ---------- */
+function fit(){ $$('.fitwrap').forEach(w => { w.style.setProperty('--fs', Math.min(1, w.parentElement.clientWidth / 560).toFixed(3)); }); }
+addEventListener('resize', fit);
+
+syncSetup(); go('landing'); fit();
+})();
+</script>
+</body>
+</html>
