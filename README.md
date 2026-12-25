@@ -22,7 +22,7 @@ First run with a real phone: 25 December 2026, iPhone 11 on iOS 27, Windows 11 P
 | Setup: switch the network to Private, add the firewall rule | **Worked**, each behind Windows' own approval prompt. |
 | Pairing by PIN and mirroring | **Worked** in three sessions: H.264 500x1080, picture about half a second after the PIN was accepted. The longest session was 78 seconds. |
 | Ending a session | **Worked** both ways: closing the picture window disconnects, and the app returns to waiting when the phone ends it. |
-| Sleep and wake | **Known issue**: the receiver restarts, but the app then reported a Public network although Windows showed it as Private later. |
+| Sleep and wake | The app showed a false Public-network warning, because Windows lists a network as Public while still recognising it. **Fixed** and covered by tests, not yet retried on a real sleep. |
 | Interface, setup steps, error screens | Built. Self-test passes (see below). |
 | Undo buttons (remove the rule, set Public again) | Built and unit-tested. Not yet run. |
 | Latency | **Not measured.** |

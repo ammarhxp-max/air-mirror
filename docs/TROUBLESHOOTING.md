@@ -40,7 +40,7 @@ Expected. AirPlay is view only.
 
 Air Mirror restarts its receiver when the PC wakes or the network changes, and shows **Connection lost** while it recovers. Re-select "Air Mirror" on the iPhone if it doesn't reconnect by itself.
 
-Known issue: right after waking, Air Mirror may say the network is **Public** when it is Private. Go back to the start screen and press **Start** to run the check again.
+Right after waking, Windows lists the network as **Public** until it has recognised it. Air Mirror waits up to 30 seconds (**Getting ready**) before believing that. If it still says Public, the network really is set to Public, or Windows needed longer: press **Stop**, then **Start**.
 
 ## Undo everything Air Mirror changed
 
