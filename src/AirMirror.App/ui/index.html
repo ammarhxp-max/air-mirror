@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Air Mirror</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<main class="stage" id="stage" aria-live="off">
+
+  <section class="screen landing" data-screen="landing" aria-label="Welcome">
+    <div class="land">
+      <div>
+        <div class="eyebrow">Air Mirror</div>
+        <h1 tabindex="-1">Your iPhone,<br>on your PC.</h1>
+        <p class="lead">Mirror over your own Wi-Fi. Nothing leaves your network.</p>
+        <div class="row"><button class="btn primary big" id="land-primary" type="button">Get Started</button></div>
+        <p class="fine" style="margin-top:22px">View only, no sound yet. AirPlay can’t send touches back to the iPhone.</p>
+      </div>
+      <div class="herocol"><div class="fitwrap"><div class="hero" id="hero" aria-hidden="true"></div></div><div class="cap">Illustration only. Not a live connection.</div></div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-open="restore" type="button">Network changes</button><button class="btn quiet" id="land-setup" data-cmd="setupAgain" type="button" hidden>Run setup again</button></div>
+  </section>
+
+  <section class="screen" data-screen="net" aria-label="Setup step 1">
+    <div class="col">
+      <div class="eyebrow">Step 1 of 4</div>
+      <h1 tabindex="-1">Set this network to Private.</h1>
+      <p class="lead">By default Windows blocks incoming connections on a Public network, and your iPhone has to reach this PC. Only this one network changes.</p>
+      <div class="glass card">
+        <div class="top"><div class="name" id="net-name">Looking for your network…</div><span class="chip warn" id="netchip"><i></i><b style="font-weight:400" id="nettxt">…</b></span></div>
+        <div class="row" id="netopts" style="justify-content:flex-start;margin-top:20px"><button class="btn primary" id="btn-private" type="button">Switch to Private…</button><button class="btn quiet" id="btn-skip" data-cmd="skipPrivate" type="button">Continue anyway</button></div>
+        <p class="fine" id="netdone" hidden style="margin-top:16px">Private. You can undo this any time under Network changes.</p>
+        <details><summary>What does Private mean?</summary><p>Your PC becomes discoverable on this network. Only do this on a network you trust, such as your home. If you continue anyway, your iPhone may not be able to connect.</p></details>
+      </div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-cmd="back" type="button">Back</button><div class="row"><span class="fine" id="hint-net">Unlocks once Windows says Private.</span><button class="btn primary" id="go-fw" data-cmd="continue" type="button" disabled>Continue</button></div></div>
+  </section>
+
+  <section class="screen" data-screen="fw" aria-label="Setup step 2">
+    <div class="col">
+      <div class="eyebrow">Step 2 of 4</div>
+      <h1 tabindex="-1">Allow Air Mirror through the firewall.</h1>
+      <p class="lead">One narrow rule. The firewall stays on.</p>
+      <div class="glass card">
+        <dl class="kv"><dt>For</dt><dd>Air Mirror’s receiver only</dd><dt>Networks</dt><dd>Private only</dd><dt>From</dt><dd>Your local network only</dd><dt>Undo</dt><dd>Any time</dd></dl>
+        <div class="row" id="fwact" style="justify-content:flex-start;margin-top:20px"><button class="btn primary" id="btn-rule" type="button">Add rule…</button><span class="fine">Needs administrator approval</span></div>
+        <div class="row" id="fwdone" hidden style="justify-content:flex-start;margin-top:20px"><span class="chip ok"><i></i>Rule in place</span></div>
+        <div class="row" id="fwblocked" hidden style="justify-content:flex-start;margin-top:20px"><span class="chip bad"><i></i>Blocked by another rule</span></div>
+        <p class="fine" id="fwblockedtxt" hidden style="margin-top:12px">Windows has a Block rule for this program, and Block beats Allow. Open Windows Security, then Firewall, then Advanced settings, and remove the inbound Block rule for airmirror-receiver.exe. Air Mirror never removes rules it didn’t create.</p>
+      </div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-cmd="back" type="button">Back</button><div class="row"><button class="btn quiet" id="fw-recheck" data-cmd="recheck" type="button" hidden>Check again</button><button class="btn primary" id="go-phone" data-cmd="continue" type="button" disabled>Continue</button></div></div>
+  </section>
+
+  <section class="screen" data-screen="phone" aria-label="Setup step 3">
+    <div class="col">
+      <div class="eyebrow">Step 3 of 4</div>
+      <h1 tabindex="-1">Get your iPhone ready.</h1>
+      <p class="lead">Nothing to install. AirPlay is built in.</p>
+      <div class="glass card"><ol class="steps">
+        <li><div>Join the same Wi-Fi as this PC<small>5 GHz works best. Guest networks often block this.</small></div></li>
+        <li><div>Open Control Center and tap Screen Mirroring</div></li>
+        <li><div>Choose “Air Mirror” and type the PIN shown here</div></li>
+      </ol></div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-cmd="back" type="button">Back</button><button class="btn primary" data-cmd="continue" type="button">Continue</button></div>
+  </section>
+
+  <section class="screen" data-screen="verify" aria-label="Setup step 4">
+    <div class="col">
+      <div class="eyebrow">Step 4 of 4</div>
+      <h1 tabindex="-1">Checking this PC.</h1>
+      <div class="glass card"><ul class="checks" id="checks"></ul></div>
+    </div>
+    <div class="foot"><button class="btn quiet" data-cmd="back" type="button">Back</button><div class="row"><button class="btn" data-cmd="recheck" type="button">Run again</button><button class="btn primary" id="finish" data-cmd="finish" type="button" disabled>Finish</button></div></div>
+  </section>
+
+  <div id="running"></div>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="scrim" id="scrim-admin"><div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="adm-t">
+    <h2 id="adm-t"></h2><p id="adm-p"></p><ul id="adm-ul"></ul>
+    <div class="row"><button class="btn quiet" id="adm-cancel" type="button">Cancel</button><button class="btn primary" id="adm-ok" type="button">Continue</button></div>
+  </div></div>
+  <div class="scrim" id="scrim-restore"><div class="glass sheet" role="dialog" aria-modal="true" aria-labelledby="rs-t">
+    <h2 id="rs-t">Network changes</h2><p>Everything Air Mirror changed on this PC, each with an undo.</p>
+    <div id="rs-list" style="margin-top:14px"></div>
+    <p class="fine" style="margin-top:6px">Each undo asks for your approval. The firewall is never turned off.</p>
+    <div class="row" style="justify-content:space-between"><button class="btn quiet" data-cmd="saveDiagnostics" type="button">Save diagnostics…</button><button class="btn primary" id="rs-close" type="button">Close</button></div>
+  </div></div>
+</main>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script src="hero.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
+
