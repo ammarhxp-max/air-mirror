@@ -1,0 +1,25 @@
+# Build output
+bin/
+obj/
+dist/
+out/
+*.user
+.vs/
+
+# Third-party sources fetched by build scripts (pinned by commit in the scripts)
+sidecars/*/src/
+sidecars/*/build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Logs and diagnostics bundles (may contain device identifiers)
+logs/
+*.log
+diag-*.zip
+
+# Local scratch
+scratch/
+.env
