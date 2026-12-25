@@ -51,4 +51,8 @@ WinUI 3 app (C#/.NET)  ── IBackend ──┬─ AirPlay backend ── uxpla
 - Licensing: UxPlay and pymobiledevice3 are GPL-3.0, so the project is proposed as GPL-3.0 (owner has not confirmed).
 
 ## Measured results
-None yet. Add real numbers here as tests are performed.
+First real-device run, 25 December 2026 (iPhone 11, iOS 27):
+- Video received: H.264, 500x1080 (portrait).
+- PIN accepted to first picture: 0.47 to 0.57 s (three sessions).
+- Session lengths: 60 s, 60 s and 78 s.
+- Latency: not measured.
