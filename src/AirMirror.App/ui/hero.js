@@ -35,11 +35,56 @@ const homeScreen = touch => `<div class="wp"></div><div class="track">${page(P1,
 <div class="ov"><div class="ovin"><div class="ovh">Notes</div><div class="nt">Groceries<span>Milk, eggs, bread</span></div><div class="nt">Trip ideas<span>Coast road, lighthouse</span></div><div class="nt">Meeting notes<span>Send the summary</span></div><div class="nt">Book list<span>Three to read this month</span></div></div></div>
 ${STATUS}<div class="hi"></div>${touch?'<div class="touch"></div>':''}`;
 const phoneShell = (inner, k) => `<div class="phw" style="--k:${k}"><div class="ph"><i class="bt b1"></i><i class="bt b2"></i><i class="bt b3"></i><i class="bt b4"></i><div class="bz"><div class="sc">${inner}<div class="di"></div></div></div></div></div>`;
-const laptop = `<div class="lap"><div class="lid"><div class="bz2"><div class="notch"></div><div class="dsp">
- <div class="mb"><b>Air Mirror</b><span>File</span><span>View</span><span class="grow"></span><span>9:41</span></div>
- <div class="mwrap"><div class="win"><div class="wt"><i></i><i></i><i></i></div><div class="mw"><div class="mwi">${homeScreen(false)}</div></div></div></div>
- <div class="dk"><i class="g0"></i><i class="g2"></i><i class="g1"></i><i class="g3"></i><i class="g4"></i><i class="g5"></i><i class="g6"></i></div>
-</div></div></div><div class="hinge"></div></div>`;
+// ------------------------------------------------------------------ laptop
+
+// The keyboard deck is seen from above and in front, so it widens towards the viewer.
+function deck() {
+  const CX = 327, TOP = 430, BOTTOM = 468, H = 68;
+  const x = (u, v) => (CX + (u - .5) * (TOP + (BOTTOM - TOP) * v)).toFixed(1);
+  const quad = (u0, u1, v0, v1, cls) => `<path class="${cls}" d="M${x(u0, v0)} ${(v0 * H).toFixed(1)}L${x(u1, v0)} ${(v0 * H).toFixed(1)}L${x(u1, v1)} ${(v1 * H).toFixed(1)}L${x(u0, v1)} ${(v1 * H).toFixed(1)}Z"/>`;
+  const rows = [
+    [.055, .11, Array(15).fill(1)],
+    [.135, .225, [...Array(13).fill(1), 1.8]],
+    [.245, .335, [1.5, ...Array(12).fill(1), 1.3]],
+    [.355, .445, [1.8, ...Array(11).fill(1), 2]],
+    [.465, .555, [2.3, ...Array(10).fill(1), 2.5]],
+    [.575, .655, [1.3, 1.1, 1.1, 1.2, 5.6, 1.1, 1.1, 1, 1, 1]]
+  ];
+  const keys = rows.map(([v0, v1, widths]) => {
+    const gap = .006, total = widths.reduce((a, b) => a + b, 0), room = .86 - gap * (widths.length - 1);
+    let u = .07;
+    return widths.map(w => { const u0 = u, u1 = u + room * w / total; u = u1 + gap; return quad(u0, u1, v0, v1, 'key'); }).join('');
+  }).join('');
+  return `<svg class="deck" viewBox="0 0 560 86" aria-hidden="true">
+   <defs><linearGradient id="deck-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9acb3"/><stop offset="1" stop-color="#cdcfd4"/></linearGradient>
+   <linearGradient id="deck-lip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eaed"/><stop offset="1" stop-color="#7b7f87"/></linearGradient></defs>
+   ${quad(0, 1, 0, 1, 'plate')}${keys}${quad(.355, .645, .7, .95, 'pad')}
+   <path d="M${x(0, 1)} ${H}H${x(1, 1)}v2.500c0 4-4 7-10 7H${+x(0, 1) + 10}c-6 0-10-3-10-7z" fill="url(#deck-lip)"/>
+   <path d="M${CX - 34} ${H}h68c0 3-3 4.500-8 4.500h-52c-5 0-8-1.500-8-4.500z" fill="#8c9098"/>
+  </svg>`;
+}
+
+const wall = `<svg class="ribbons" viewBox="0 0 414 276" preserveAspectRatio="none" aria-hidden="true">
+ <defs><linearGradient id="rb-a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1f5fd6"/></linearGradient>
+ <linearGradient id="rb-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb2ff"/><stop offset="1" stop-color="#233a9e"/></linearGradient></defs>
+ <path d="M-20 250C70 250 80 90 190 80s120 70 250 -20v80C330 230 290 150 210 175S110 300 -20 300z" fill="url(#rb-b)" opacity=".75"/>
+ <path d="M-20 210C60 220 110 140 200 132s130 40 240 -40v50C330 215 260 170 190 205S80 290 -20 270z" fill="url(#rb-a)" opacity=".6"/>
+ <path d="M60 300C130 250 150 190 250 195s120 40 190 -5v110z" fill="url(#rb-a)" opacity=".35"/></svg>`;
+
+const start = `<span class="tbi start">${Array(9).fill('<i></i>').join('')}</span>`;
+const taskbar = `<div class="tb"><div class="tbc">${start}<span class="tbs"><svg viewBox="0 0 12 12"><circle cx="5" cy="5" r="3.5"/><path d="M7.7 7.7L11 11"/></svg>Search</span>
+  <span class="tbi"><svg viewBox="0 0 16 16"><path d="M1.500 3.500a1 1 0 0 1 1-1h4l1.500 2h5.500a1 1 0 0 1 1 1v1h-13z" fill="#e0a526"/><rect x="1.500" y="5.500" width="13" height="8" rx="1.200" fill="#ffd257"/></svg></span>
+  <span class="tbi"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.500" fill="#1f86d9"/><path d="M1.500 8h13M8 1.500c-4 3.500-4 9.500 0 13 4-3.500 4-9.500 0-13" fill="none" stroke="#fff" stroke-width="1"/></svg></span>
+  <span class="tbi"><svg viewBox="0 0 16 16"><path d="M2.500 5.500h11l-.8 7.200a1 1 0 0 1-1 .8H4.300a1 1 0 0 1-1-.8z" fill="#2a86f5"/><path d="M5.500 6V4.500a2.500 2.500 0 0 1 5 0V6" fill="none" stroke="#8fc3ff" stroke-width="1.300"/></svg></span>
+  <span class="tbi on"><svg viewBox="0 0 16 16"><rect x="4.500" y="1.500" width="7" height="13" rx="2" fill="#0b0b0c" stroke="#fff" stroke-width="1.200"/><path d="M6.800 3.300h2.400" stroke="#fff" stroke-width="1" stroke-linecap="round"/></svg></span></div>
+ <div class="tray"><svg viewBox="0 0 10 10"><path d="M2 6l3-3 3 3"/></svg><svg viewBox="0 0 10 10"><path d="M1 4a6 6 0 0 1 8 0M2.500 6a3.800 3.800 0 0 1 5 0"/><circle cx="5" cy="8" r=".8"/></svg><svg viewBox="0 0 10 10"><path d="M1.500 4h1.500L5.500 2v6L3 6H1.500zM7 3.500a2.500 2.500 0 0 1 0 3"/></svg><svg viewBox="0 0 12 10"><rect x=".5" y="2.500" width="9" height="5" rx="1.200"/><path d="M11 4v2M2 4h5v2H2z"/></svg><span class="clk">9:41<br>12/25/2026</span></div></div>`;
+
+const winButtons = '<span class="wc"><svg viewBox="0 0 8 8"><path d="M1 4h6"/></svg><svg viewBox="0 0 8 8"><rect x="1.3" y="1.3" width="5.4" height="5.4" rx=".8"/></svg><svg viewBox="0 0 8 8"><path d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg></span>';
+const laptop = `<div class="lap"><div class="lid"><div class="bz2"><i class="cam"></i><div class="dsp">${wall}
+ <div class="mwrap"><div class="win"><div class="wt"><span>Air Mirror</span>${winButtons}</div><div class="mw"><div class="mwi">${homeScreen(false)}</div></div></div></div>
+ ${taskbar}
+</div></div></div>${deck()}</div>`;
+
 const host = document.getElementById('hero');
 if (host) host.innerHTML = laptop + phoneShell(homeScreen(true), .6);
 })();
