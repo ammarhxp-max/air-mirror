@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AirMirror</AssemblyName>
+    <RootNamespace>AirMirror.App</RootNamespace>
+    <StartupObject>AirMirror.App.Program</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AirMirror.Core\AirMirror.Core.csproj" />
+    <ProjectReference Include="..\AirMirror.Platform\AirMirror.Platform.csproj" />
+    <!-- Built first so it can sit beside the app. It is only ever started on request, with Windows' own approval prompt. -->
+    <ProjectReference Include="..\AirMirror.Helper\AirMirror.Helper.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="ui\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The receiver is built separately (src\receiver\build.ps1). When it has been built it is placed in receiver\ next to the app. -->
+    <Content Include="..\receiver\out\**" Link="receiver\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- Development layout: put the helper beside the app. (The release script publishes it the same way.) -->
+  <Target Name="CopyHelperBesideApp" AfterTargets="Build">
+    <ItemGroup>
+      <HelperFiles Include="..\AirMirror.Helper\bin\$(Configuration)\$(TargetFramework)\AirMirror.Helper.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(HelperFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
