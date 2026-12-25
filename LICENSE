@@ -1,0 +1,10 @@
+LICENSE PLACEHOLDER - NOT YET CHOSEN
+
+This project has no license yet. Until the owner chooses one, all rights are reserved.
+
+GPL-3.0 is the proposed license, because the AirPlay receiver program that ships with the app
+is built from UxPlay's protocol library (GPL-3.0), which includes GPL-3.0 code (lib/playfair).
+Distributing the app, including its installer, would therefore need to follow the GPL-3.0 terms.
+See docs/THIRD-PARTY.md.
+
+Replace this file with the chosen license text and the owner's copyright line before any public release.
