@@ -48,7 +48,7 @@ WinUI 3 app (C#/.NET)  ── IBackend ──┬─ AirPlay backend ── uxpla
 - UxPlay 1.74 is labelled experimental upstream; build is from source (MSYS2). Pinned commit recorded in `sidecars/uxplay/build-uxplay.ps1`.
 - DRM video is expected to be black over AirPlay (untested).
 - After an AirPlay drop the iPhone probably must re-select this PC (to be tested).
-- Licensing: UxPlay and pymobiledevice3 are GPL-3.0, so the project is proposed as GPL-3.0 (owner has not confirmed).
+- Licensing: UxPlay and pymobiledevice3 are GPL-3.0, so the project is released under GPL-3.0.
 
 ## Measured results
 First real-device run, 25 December 2026 (iPhone 11, iOS 27):
